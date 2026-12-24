@@ -1,0 +1,18 @@
+{
+  "name": "ARENA BRAWL",
+  "short_name": "Arena Brawl",
+  "description": "Jeu mobile 3D hors ligne de combat en arène avec IA.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#11152f",
+  "theme_color": "#11152f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

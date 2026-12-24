@@ -1,0 +1,9 @@
+{
+  "appId": "com.arenabrawl.offline",
+  "appName": "ARENA BRAWL",
+  "webDir": "dist",
+  "backgroundColor": "#11152f",
+  "android": {
+    "allowMixedContent": false
+  }
+}
