@@ -1,4 +1,4 @@
-const CACHE = 'arena-brawl-v1';
+const CACHE = 'arena-brawl-v2';
 const SHELL = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
