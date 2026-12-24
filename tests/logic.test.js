@@ -5,7 +5,7 @@ import { FIGHTERS } from '../src/content.js';
 
 test('moveFighter normalise les entrées et respecte les limites', () => {
   const fighter = createFighter('p', 'Nova', '#fff', 8, 0);
-  moveFighter(fighter, 1, 0, 1);
+  moveFighter(fighter, 1, 0, 1, 9);
   assert.equal(fighter.x, 9);
   assert.equal(fighter.y, 0);
 });

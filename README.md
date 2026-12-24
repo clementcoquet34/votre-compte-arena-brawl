@@ -6,12 +6,19 @@ Jeu mobile 3D hors ligne de combat en arène, avec graphismes procéduraux origi
 
 - Survie, Équipe, Collecte, Football futuriste et Boss
 - 20 combattants avec statistiques et compétences spéciales
+- Arène agrandie pour 10 combattants avec buissons de dissimulation
 - Skins Classic, Néon et Or céleste achetables avec la monnaie virtuelle
 - Récompense quotidienne simulée localement
 - Sauvegarde de la progression dans `localStorage`
 - Sons et musiques générés avec Web Audio
 - Rendu 3D Three.js et structure Android Capacitor
 - Orientation paysage obligatoire sur mobile et Android
+
+## Contrôles
+
+- Joystick gauche : déplacement à 360°
+- Joystick droit : visée à 360°, maintenir pour un tir continu
+- Boutons ATK et SPÉ : actions rapides
 
 ## Commandes
 

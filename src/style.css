@@ -758,3 +758,26 @@ h2 {
     display: none !important;
   }
 }
+
+.aim-joystick {
+  left: auto;
+  right: 200px;
+}
+
+.aim-joystick-knob {
+  border-color: rgba(255, 179, 107, .65);
+  background: radial-gradient(circle at 35% 30%, #ffb36b, #ff4f4f);
+}
+
+@media (max-width: 700px), (max-height: 520px) {
+  .aim-joystick {
+    right: 170px;
+    width: 100px;
+    height: 100px;
+  }
+
+  .aim-joystick .joystick-knob {
+    left: 25px;
+    top: 25px;
+  }
+}

@@ -1,4 +1,4 @@
-export const ARENA_RADIUS = 9;
+export const ARENA_RADIUS = 14;
 
 export function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));

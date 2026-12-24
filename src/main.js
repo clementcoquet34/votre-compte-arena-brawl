@@ -32,6 +32,8 @@ const ui = {
   specialCooldown: $('#special-cooldown'),
   joystick: $('#joystick'),
   joystickKnob: $('#joystick-knob'),
+  aimJoystick: $('#aim-joystick'),
+  aimJoystickKnob: $('#aim-joystick-knob'),
   toast: $('#toast'),
   fightersGrid: $('#fighters-grid'),
   shopGrid: $('#shop-grid'),
@@ -79,7 +81,9 @@ let game = null;
 let lastFrame = performance.now();
 let toastTimer;
 let joystickPointer = null;
+let aimPointer = null;
 const joystick = { x: 0, y: 0 };
+const aimJoystick = { x: 0, y: 0 };
 const keys = new Set();
 let landscapePause = false;
 const respawnModes = new Set(['team', 'collection', 'football']);
@@ -245,7 +249,7 @@ function resize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   const aspect = width / Math.max(1, height);
-  const frustum = 15;
+  const frustum = 26;
   camera.left = -frustum * aspect / 2;
   camera.right = frustum * aspect / 2;
   camera.top = frustum / 2;
@@ -269,7 +273,7 @@ function createScene() {
   disposeScene();
   scene = new THREE.Scene();
   scene.background = new THREE.Color(game?.mode === 'boss' ? '#2b1738' : '#171c3d');
-  scene.fog = new THREE.Fog(scene.background, 24, 42);
+  scene.fog = new THREE.Fog(scene.background, 35, 60);
   camera = new THREE.OrthographicCamera(-10, 10, 8, -8, 0.1, 100);
   camera.position.set(12, 22, 12);
   camera.lookAt(0, 0, 0);
@@ -291,19 +295,19 @@ function standardMaterial(color, emissive = '#000000') {
 }
 
 function createArena() {
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 0.5, 64), standardMaterial(game.mode === 'football' ? '#285b68' : '#30386d'));
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 0.5, 64), standardMaterial(game.mode === 'football' ? '#285b68' : '#30386d'));
   floor.position.y = -0.25;
   floor.receiveShadow = true;
   scene.add(floor);
-  const inner = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 8.8, 0.08, 64), standardMaterial(game.mode === 'football' ? '#348b83' : '#3d4788'));
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, 0.08, 64), standardMaterial(game.mode === 'football' ? '#348b83' : '#3d4788'));
   inner.position.y = 0.04;
   inner.receiveShadow = true;
   scene.add(inner);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(9.35, 0.13, 8, 64), standardMaterial(game.mode === 'boss' ? '#ff4f4f' : '#42e8ff', '#1b7f99'));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(14.35, 0.13, 8, 64), standardMaterial(game.mode === 'boss' ? '#ff4f4f' : '#42e8ff', '#1b7f99'));
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.16;
   scene.add(ring);
-  const grid = new THREE.GridHelper(18, 18, '#7182d8', '#4b5799');
+  const grid = new THREE.GridHelper(28, 28, '#7182d8', '#4b5799');
   grid.position.y = 0.1;
   grid.material.transparent = true;
   grid.material.opacity = 0.35;
@@ -312,12 +316,13 @@ function createArena() {
   center.position.y = 0.12;
   scene.add(center);
   if (game.mode !== 'football') {
-    [[-4.5, -3.5, 'box'], [4.5, 3.5, 'crystal'], [-4.5, 4, 'crystal'], [4.5, -4, 'box'], [0, -1.8, 'box']].forEach(([x, z, type]) => createObstacle(x, z, type));
+    [[-7, -5, 'box'], [7, 5, 'crystal'], [-7, 6, 'crystal'], [7, -6, 'box'], [0, -3, 'box'], [-10, 0, 'crystal'], [10, 0, 'box'], [0, 8, 'crystal'], [0, -9, 'box'], [5, 9, 'crystal']].forEach(([x, z, type]) => createObstacle(x, z, type));
+    createBushes();
   }
   for (let index = 0; index < 12; index += 1) {
     const angle = index / 12 * Math.PI * 2;
     const light = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.35), standardMaterial(index % 2 ? '#ff4f9a' : '#42e8ff', index % 2 ? '#6d163e' : '#17667a'));
-    light.position.set(Math.cos(angle) * 10.4, 0.35, Math.sin(angle) * 10.4);
+    light.position.set(Math.cos(angle) * 15.4, 0.35, Math.sin(angle) * 15.4);
     light.rotation.y = -angle;
     scene.add(light);
   }
@@ -337,6 +342,28 @@ function createObstacle(x, z, type) {
   group.position.set(x, 0, z);
   scene.add(group);
   game.obstacles.push({ mesh: group, x, z, health: 45, destroyed: false, radius: type === 'crystal' ? 0.72 : 0.9 });
+}
+
+function createBushes() {
+  [[-6, -2], [6, 2], [-3, 7], [4, -7], [9, -4], [-9, 4]].forEach(([x, z]) => {
+    const group = new THREE.Group();
+    for (let index = 0; index < 5; index += 1) {
+      const angle = index / 5 * Math.PI * 2;
+      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (index % 2) * 0.15, 0), standardMaterial(index % 2 ? '#3d9b62' : '#42a56b', '#123d2a'));
+      bush.position.set(Math.cos(angle) * 0.55, 0.45 + (index % 2) * 0.2, Math.sin(angle) * 0.55);
+      bush.castShadow = true;
+      group.add(bush);
+    }
+    group.position.set(x, 0, z);
+    scene.add(group);
+    game.bushes.push({ mesh: group, x, z, radius: 1.5 });
+  });
+}
+
+function updateBushes() {
+  for (const fighter of game.fighters) {
+    fighter.hidden = fighter.alive && game.bushes.some((bush) => Math.hypot(fighter.x - bush.x, fighter.y - bush.z) < bush.radius);
+  }
 }
 
 function makeHealthBar(color, width = 1.35) {
@@ -434,11 +461,11 @@ function createFighterMesh(fighter) {
 function spawnPosition(index, total, team = 0) {
   if (game.mode === 'football') {
     const direction = team === 0 ? 1 : -1;
-    return { x: (index - (total - 1) / 2) * 2.4, y: direction * 4.5 };
+    return { x: (index - (total - 1) / 2) * 2.4, y: direction * 7 };
   }
-  if (team === 0) return { x: (index - 1) * 2.2, y: 5.5 };
   const angle = (index / Math.max(1, total)) * Math.PI * 2;
-  return { x: Math.cos(angle) * 5.5, y: -4.5 + Math.sin(angle) * 1.5 };
+  const radius = 7 + (index % 3) * 1.5;
+  return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
 }
 
 function addFighter(definition, id, x, y, isPlayer, team, skin = getSkin('classic')) {
@@ -461,25 +488,25 @@ function spawnFighters() {
     addFighter(bossDefinition, 'boss', 0, -5, false, 1);
     return;
   }
+  const pool = FIGHTERS.filter((fighter) => fighter.id !== playerDefinition.id);
   if (game.mode === 'survival') {
-    addFighter(playerDefinition, 'player', 0, 5.5, true, 0, playerSkin);
-    [FIGHTERS[1], FIGHTERS[2], FIGHTERS[3]].forEach((definition, index) => {
-      const position = spawnPosition(index + 1, 4, 1);
+    const playerPosition = spawnPosition(0, 10, 0);
+    addFighter(playerDefinition, 'player', playerPosition.x, playerPosition.y, true, 0, playerSkin);
+    for (let index = 0; index < 9; index += 1) {
+      const definition = pool[index % pool.length];
+      const position = spawnPosition(index + 1, 10, 1);
       addFighter(definition, `bot-${index}`, position.x, position.y, false, index + 1);
-    });
+    }
     return;
   }
-  const playerPosition = spawnPosition(0, 3, 0);
-  addFighter(playerDefinition, 'player', playerPosition.x, playerPosition.y, true, 0, playerSkin);
-  const allies = FIGHTERS.filter((fighter) => fighter.id !== playerDefinition.id).slice(3, 5);
-  allies.forEach((definition, index) => {
-    const position = spawnPosition(index + 1, 3, 0);
-    addFighter(definition, `ally-${index}`, position.x, position.y, false, 0);
-  });
-  const enemies = FIGHTERS.filter((fighter) => fighter.id !== playerDefinition.id).slice(5, 8);
-  enemies.forEach((definition, index) => {
-    const position = spawnPosition(index, 3, 1);
-    addFighter(definition, `enemy-${index}`, position.x, position.y, false, 1);
+  const allies = Array.from({ length: 4 }, (_, index) => pool[(index + 3) % pool.length]);
+  const enemies = Array.from({ length: 5 }, (_, index) => pool[(index + 8) % pool.length]);
+  const participants = [playerDefinition, ...allies, ...enemies];
+  participants.forEach((definition, index) => {
+    const team = index < 5 ? 0 : 1;
+    const teamIndex = index % 5;
+    const position = game.mode === 'football' ? spawnPosition(teamIndex, 5, team) : spawnPosition(index, 10, team);
+    addFighter(definition, index === 0 ? 'player' : `${team === 0 ? 'ally' : 'enemy'}-${index}`, position.x, position.y, index === 0, team, index === 0 ? playerSkin : getSkin('classic'));
   });
 }
 
@@ -492,13 +519,15 @@ function updateHealthBar(fighter) {
   const height = fighter.isBoss ? 5.1 : 2.55;
   bar.background.position.set(fighter.x - bar.width / 2, height, fighter.y);
   bar.foreground.position.set(fighter.x - bar.width / 2, height, fighter.y);
-  bar.background.visible = fighter.alive;
-  bar.foreground.visible = fighter.alive;
+  const visible = fighter.alive && (!fighter.hidden || fighter.isPlayer);
+  bar.background.visible = visible;
+  bar.foreground.visible = visible;
 }
 
 function updateFighterMesh(fighter, time) {
   if (!fighter.mesh) return;
   fighter.mesh.position.set(fighter.x, fighter.alive ? Math.sin(time * 5 + fighter.x) * 0.035 : 0, fighter.y);
+  fighter.mesh.visible = !fighter.alive || !fighter.hidden || fighter.isPlayer;
   fighter.mesh.rotation.y = Math.atan2(fighter.facingX, fighter.facingY);
   fighter.mesh.rotation.z = fighter.alive ? 0 : Math.PI / 2;
   if (fighter.arms) {
@@ -521,6 +550,7 @@ function nearestTarget(fighter) {
   for (const candidate of game.fighters) {
     if (!isEnemy(fighter, candidate) || !candidate.alive) continue;
     const currentDistance = Math.hypot(candidate.x - fighter.x, candidate.y - fighter.y);
+    if (candidate.hidden && currentDistance > 2.2) continue;
     if (currentDistance < nearestDistance) {
       nearest = candidate;
       nearestDistance = currentDistance;
@@ -655,7 +685,7 @@ function useSpecial(fighter) {
   if (fighter.isPlayer || fighter.isBoss) audio.explosion();
 }
 
-function playerAttack() {
+function playerAttack(manualAim = false) {
   if (!game || game.paused || game.over) return;
   const player = game.fighters[0];
   if (!canAttack(player)) return;
@@ -667,6 +697,15 @@ function playerAttack() {
   }
   registerAttack(player, player.attackRate);
   audio.attack();
+  const aimMagnitude = Math.hypot(aimJoystick.x, aimJoystick.y);
+  if (manualAim && aimMagnitude > 0.08) {
+    const directionX = aimJoystick.x / aimMagnitude;
+    const directionY = aimJoystick.y / aimMagnitude;
+    player.facingX = directionX;
+    player.facingY = directionY;
+    fireProjectile(player, directionX, directionY, player.damage);
+    return;
+  }
   const target = nearestTarget(player);
   if (target && target.distance <= player.range && player.range <= 4) {
     player.facingX = (target.fighter.x - player.x) / Math.max(0.001, target.distance);
@@ -807,10 +846,10 @@ function updateCrystals(delta) {
 }
 
 function createCrystals() {
-  for (let index = 0; index < 8; index += 1) {
-    const angle = index / 8 * Math.PI * 2;
-    const x = Math.cos(angle) * (4.5 + index % 2);
-    const z = Math.sin(angle) * (4.5 + index % 2);
+  for (let index = 0; index < 12; index += 1) {
+    const angle = index / 12 * Math.PI * 2;
+    const x = Math.cos(angle) * (8 + index % 3);
+    const z = Math.sin(angle) * (8 + index % 3);
     const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.38), standardMaterial(index % 2 ? '#ff4f9a' : '#42e8ff', '#1b7f99'));
     mesh.position.set(x, 0.65, z);
     scene.add(mesh);
@@ -825,7 +864,7 @@ function createFootball() {
   scene.add(mesh);
   game.ball = { mesh, velocity: new THREE.Vector3() };
   [-1, 1].forEach((side) => {
-    const z = side * 9.2;
+    const z = side * 13.2;
     const color = side === -1 ? '#42e8ff' : '#ff4f9a';
     const goal = new THREE.Group();
     [-2.2, 2.2].forEach((x) => {
@@ -869,20 +908,20 @@ function updateBall(delta) {
   ball.mesh.rotation.x += ball.velocity.z * delta;
   ball.mesh.rotation.z -= ball.velocity.x * delta;
   const position = ball.mesh.position;
-  if (Math.abs(position.x) > 8.4) {
-    position.x = Math.sign(position.x) * 8.4;
+  if (Math.abs(position.x) > 12.4) {
+    position.x = Math.sign(position.x) * 12.4;
     ball.velocity.x *= -0.75;
   }
-  if (position.z < -8.7) {
+  if (position.z < -12.7) {
     if (Math.abs(position.x) < 2.4) scoreGoal(0);
     else {
-      position.z = -8.7;
+      position.z = -12.7;
       ball.velocity.z *= -0.75;
     }
-  } else if (position.z > 8.7) {
+  } else if (position.z > 12.7) {
     if (Math.abs(position.x) < 2.4) scoreGoal(1);
     else {
-      position.z = 8.7;
+      position.z = 12.7;
       ball.velocity.z *= -0.75;
     }
   }
@@ -1002,7 +1041,15 @@ function updateGame(delta) {
   if (keys.has('ArrowRight') || keys.has('KeyD')) inputX += 1;
   if (keys.has('ArrowUp') || keys.has('KeyW')) inputY -= 1;
   if (keys.has('ArrowDown') || keys.has('KeyS')) inputY += 1;
-  moveFighter(game.fighters[0], inputX, inputY, delta);
+  const player = game.fighters[0];
+  moveFighter(player, inputX, inputY, delta);
+  updateBushes();
+  const aimMagnitude = Math.hypot(aimJoystick.x, aimJoystick.y);
+  if (aimMagnitude > 0.08) {
+    player.facingX = aimJoystick.x / aimMagnitude;
+    player.facingY = aimJoystick.y / aimMagnitude;
+  }
+  if (aimMagnitude > 0.25) playerAttack(true);
   updateAI(delta);
   if (game.mode === 'football') updateBall(delta);
   if (game.mode === 'collection') updateCrystals(delta);
@@ -1027,6 +1074,7 @@ function startGame(mode = 'survival') {
     projectiles: [],
     particles: [],
     obstacles: [],
+    bushes: [],
     crystals: [],
     ball: null,
     kills: 0,
@@ -1036,7 +1084,10 @@ function startGame(mode = 'survival') {
   };
   joystick.x = 0;
   joystick.y = 0;
+  aimJoystick.x = 0;
+  aimJoystick.y = 0;
   ui.joystickKnob.style.transform = 'translate(0, 0)';
+  ui.aimJoystickKnob.style.transform = 'translate(0, 0)';
   createScene();
   createArena();
   if (game.mode === 'collection') createCrystals();
@@ -1116,7 +1167,10 @@ function resetJoystick() {
   joystickPointer = null;
   joystick.x = 0;
   joystick.y = 0;
+  aimJoystick.x = 0;
+  aimJoystick.y = 0;
   ui.joystickKnob.style.transform = 'translate(0, 0)';
+  ui.aimJoystickKnob.style.transform = 'translate(0, 0)';
 }
 
 ui.joystick.addEventListener('pointerdown', (event) => {
@@ -1129,6 +1183,36 @@ ui.joystick.addEventListener('pointermove', (event) => {
 });
 ui.joystick.addEventListener('pointerup', resetJoystick);
 ui.joystick.addEventListener('pointercancel', resetJoystick);
+
+function updateAimJoystick(event) {
+  const rect = ui.aimJoystick.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const max = rect.width * 0.34;
+  const dx = Math.max(-max, Math.min(max, event.clientX - centerX));
+  const dy = Math.max(-max, Math.min(max, event.clientY - centerY));
+  aimJoystick.x = dx / max;
+  aimJoystick.y = dy / max;
+  ui.aimJoystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+
+function resetAimJoystick() {
+  aimPointer = null;
+  aimJoystick.x = 0;
+  aimJoystick.y = 0;
+  ui.aimJoystickKnob.style.transform = 'translate(0, 0)';
+}
+
+ui.aimJoystick.addEventListener('pointerdown', (event) => {
+  aimPointer = event.pointerId;
+  ui.aimJoystick.setPointerCapture(event.pointerId);
+  updateAimJoystick(event);
+});
+ui.aimJoystick.addEventListener('pointermove', (event) => {
+  if (event.pointerId === aimPointer) updateAimJoystick(event);
+});
+ui.aimJoystick.addEventListener('pointerup', resetAimJoystick);
+ui.aimJoystick.addEventListener('pointercancel', resetAimJoystick);
 $('#attack-button').addEventListener('pointerdown', (event) => {
   event.preventDefault();
   playerAttack();
@@ -1205,7 +1289,11 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'Escape') togglePause();
 });
 window.addEventListener('keyup', (event) => keys.delete(event.code));
-window.addEventListener('blur', () => keys.clear());
+window.addEventListener('blur', () => {
+  keys.clear();
+  resetJoystick();
+  resetAimJoystick();
+});
 
 function animate(now) {
   requestAnimationFrame(animate);
