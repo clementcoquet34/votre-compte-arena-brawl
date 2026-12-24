@@ -17,14 +17,15 @@
           <div class="logo-mark"><img src="/icon.svg" alt="" /></div>
           <h1>ARENA<br /><span>BRAWL</span></h1>
           <p class="tagline">Combat. Stratégie. Survie.</p>
-          <div class="profile-chip"><span id="menu-level">Niv. 1</span><strong id="menu-coins">100</strong><span class="coin-dot"></span></div>
+          <div class="profile-chip"><span id="menu-level">Niv. 1</span><strong id="menu-coins">150</strong><span class="coin-dot"></span><span id="menu-fighter">NOVARA</span></div>
+          <button id="daily-button" class="daily-button">Récompense quotidienne · +50</button>
           <div class="menu-grid">
             <button class="menu-button primary" data-mode="survival"><span>Survie</span><small>Dernier combattant debout</small></button>
             <button class="menu-button" data-mode="team"><span>Équipe</span><small>3 contre 3</small></button>
             <button class="menu-button" data-mode="collection"><span>Collecte</span><small>Rassemblez les cristaux</small></button>
             <button class="menu-button" data-mode="football"><span>Football</span><small>Marquez dans le but adverse</small></button>
             <button class="menu-button" data-mode="boss"><span>Boss</span><small>Affrontez le géant</small></button>
-            <button class="menu-button" data-action="fighters"><span>Combattants</span><small>Choisissez votre style</small></button>
+            <button class="menu-button" data-action="fighters"><span>Combattants</span><small>20 styles originaux</small></button>
             <button class="menu-button" data-action="shop"><span>Boutique</span><small>Skins et récompenses</small></button>
             <button class="menu-button" data-action="settings"><span>Réglages</span><small>Graphismes et sons</small></button>
           </div>
@@ -35,15 +36,16 @@
         <div class="hud-top">
           <div class="hud-pill"><span id="hud-mode">SURVIE</span></div>
           <div class="hud-pill timer" id="hud-timer">02:00</div>
-          <div class="hud-pill"><span id="hud-alive">4</span> vivants</div>
+          <div class="hud-pill" id="hud-score">4 vivants</div>
         </div>
         <div class="player-status">
-          <div class="player-name"><span id="hud-fighter-name">NOVA</span><span id="hud-health-text">100</span></div>
+          <div class="player-name"><span id="hud-fighter-name">NOVARA</span><span id="hud-health-text">100</span></div>
           <div class="health-track"><div id="hud-health-fill"></div></div>
           <div class="special-track"><div id="hud-special-fill"></div></div>
         </div>
         <button id="pause-button" class="icon-button" aria-label="Pause">Ⅱ</button>
         <div id="joystick" class="joystick"><div class="joystick-ring"></div><div id="joystick-knob" class="joystick-knob"></div></div>
+        <div id="aim-joystick" class="joystick aim-joystick"><div class="joystick-ring"></div><div id="aim-joystick-knob" class="joystick-knob aim-joystick-knob"></div></div>
         <div class="action-buttons">
           <button id="special-button" class="action-button special"><span>SPÉ</span><small id="special-cooldown"></small></button>
           <button id="attack-button" class="action-button attack"><span>ATK</span></button>
@@ -63,6 +65,24 @@
           <button id="menu-button" class="menu-button"><span>Menu principal</span></button>
         </div>
       </section>
+      <section id="fighters-screen" class="screen modal-screen">
+        <div class="collection-panel">
+          <p class="eyebrow">ROSTER</p>
+          <h2>Combattants</h2>
+          <p class="panel-description">Débloquez de nouveaux styles en gagnant des niveaux.</p>
+          <div id="fighters-grid" class="card-grid"></div>
+          <button id="close-fighters" class="menu-button primary"><span>Fermer</span></button>
+        </div>
+      </section>
+      <section id="shop-screen" class="screen modal-screen">
+        <div class="collection-panel">
+          <p class="eyebrow">BOUTIQUE LOCALE</p>
+          <h2>Skins originaux</h2>
+          <label class="setting-row"><span>Combattant</span><select id="shop-fighter-select"></select></label>
+          <div id="shop-grid" class="card-grid skin-grid"></div>
+          <button id="close-shop" class="menu-button primary"><span>Fermer</span></button>
+        </div>
+      </section>
       <section id="settings-screen" class="screen modal-screen">
         <div class="settings-panel">
           <p class="eyebrow">PARAMÈTRES</p>
@@ -78,6 +98,14 @@
           <h2>Arène en attente</h2>
           <button id="resume-button" class="menu-button primary"><span>Reprendre</span></button>
           <button id="quit-button" class="menu-button"><span>Quitter la partie</span></button>
+        </div>
+      </section>
+      <section id="rotate-screen" class="screen modal-screen">
+        <div class="settings-panel rotate-panel">
+          <div class="rotate-icon">↻</div>
+          <p class="eyebrow">ORIENTATION</p>
+          <h2>Paysage uniquement</h2>
+          <p class="panel-description">Tournez votre téléphone pour jouer à ARENA BRAWL.</p>
         </div>
       </section>
       <div id="toast" role="status"></div>
