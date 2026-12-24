@@ -546,3 +546,215 @@ h2 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.daily-button {
+  display: block;
+  margin: 0 auto 12px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 247, 174, .35);
+  border-radius: 999px;
+  color: var(--yellow);
+  background: rgba(255, 247, 174, .08);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.collection-panel {
+  width: min(900px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 26px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+  text-align: center;
+}
+
+.panel-description {
+  margin: 0 0 16px;
+  color: #aeb7df;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.fighter-card,
+.skin-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .055);
+}
+
+.fighter-card.selected,
+.skin-card.equipped {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(66, 232, 255, .25), 0 8px 24px rgba(66, 232, 255, .08);
+}
+
+.fighter-card.locked {
+  opacity: .58;
+}
+
+.fighter-avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  color: #11152f;
+  background: linear-gradient(135deg, var(--fighter-color), var(--fighter-accent));
+  font-family: 'Arial Black', sans-serif;
+  font-size: 20px;
+}
+
+.fighter-card h3,
+.skin-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.fighter-card p,
+.skin-card p {
+  min-height: 30px;
+  margin: 5px 0 8px;
+  color: #aeb7df;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.stat-line {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  color: #aeb7df;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.stat-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .35);
+}
+
+.stat-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+}
+
+.card-button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--purple);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.card-button:disabled {
+  cursor: default;
+  background: rgba(255, 255, 255, .1);
+}
+
+.card-button.equipped {
+  background: rgba(66, 232, 255, .18);
+  color: var(--cyan);
+}
+
+.skin-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.skin-preview {
+  width: 100%;
+  height: 54px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--skin-color), var(--skin-accent));
+}
+
+.collection-panel > .menu-button {
+  width: min(280px, 100%);
+}
+
+@media (max-width: 700px), (max-height: 520px) {
+  .collection-panel {
+    padding: 12px 16px;
+    border-radius: 20px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .fighter-card,
+  .skin-card {
+    padding: 8px;
+  }
+
+  .fighter-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+
+  .fighter-card p,
+  .skin-card p,
+  .stat-line {
+    display: none;
+  }
+
+  .daily-button {
+    margin-bottom: 6px;
+    padding: 5px 12px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .card-grid,
+  .skin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#rotate-screen {
+  z-index: 100;
+  background: #11152f;
+}
+
+.rotate-panel {
+  text-align: center;
+}
+
+.rotate-icon {
+  margin-bottom: 12px;
+  color: var(--cyan);
+  font-size: 72px;
+  line-height: 1;
+}
+
+@media (orientation: landscape) {
+  #rotate-screen {
+    display: none !important;
+  }
+}
